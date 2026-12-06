@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Ein Samichlausgruss für euch</title>
+<meta property="og:title" content="Ein Samichlausgruss für euch">
+<meta property="og:description" content="Von Claudia, Peter, Yari, Billy und Minu. Zum Öffnen antippen.">
+<meta property="og:image" content="https://claudia-per.github.io/samichlaus-2026/bilder/15.jpg">
+<style>
+  :root{
+    --nacht:#0f1a2b; --tiefe:#16243a; --gold:#d9b46a; --kerze:#f4d79a; --creme:#f6efe3; --sanft:rgba(246,239,227,.8);
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;background:var(--nacht);color:var(--creme);overflow:hidden;font-family:var(--serif)}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+  /* Startkarte */
+  #start{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem;
+    background:radial-gradient(ellipse at 50% 38%,rgba(217,180,106,.2),transparent 60%),linear-gradient(180deg,var(--tiefe),var(--nacht));transition:opacity 1.2s ease}
+  #start.weg{opacity:0;pointer-events:none}
+  #start .figur{width:84px;height:auto;margin-bottom:1.4rem}
+  #start .klein{font-family:var(--sans);font-size:.76rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
+  #start h1{font-weight:400;font-size:clamp(2.1rem,8vw,3.3rem);line-height:1.15;margin:.9rem 0 1rem}
+  #start p{color:var(--sanft);font-size:1.08rem;line-height:1.6;max-width:26rem}
+  #los{margin-top:2.3rem;padding:.95rem 2.2rem;border:1px solid var(--gold);border-radius:99px;color:var(--kerze);font-size:1.05rem;letter-spacing:.04em;background:rgba(217,180,106,.08)}
+  #los:hover{background:rgba(217,180,106,.18)}
+  #start .hinweis{margin-top:1.3rem;font-family:var(--sans);font-size:.76rem;color:rgba(246,239,227,.55)}
+
+  /* Bühne */
+  #buehne{position:fixed;inset:0;z-index:3;cursor:pointer}
+  .szene{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease;pointer-events:none;overflow:hidden}
+  .szene.aktiv{opacity:1;pointer-events:auto}
+  .hg{position:absolute;inset:-8%;background-size:cover;background-position:center;filter:blur(28px) brightness(.42) saturate(1.1)}
+  .bild img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 16%;opacity:0;transition:opacity 2s ease}
+  .bild img.zeigen{opacity:1}
+  .szene.aktiv .bild img.zeigen{animation:naeher var(--dauer,12s) ease-out forwards}
+  @keyframes naeher{from{transform:scale(1)}to{transform:scale(1.06)}}
+  .schleier{position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,26,43,.55) 0%,transparent 16%,transparent 40%,rgba(15,26,43,.8) 62%,rgba(15,26,43,.95) 100%)}
+
+  .text{position:absolute;left:0;right:0;bottom:0;padding:0 1.6rem calc(2.4rem + env(safe-area-inset-bottom));max-width:38rem;margin:0 auto;z-index:4;pointer-events:none}
+  .text .mitmachen,.text .mitmachen *{pointer-events:auto}
+  .titel{font-family:var(--sans);font-size:.72rem;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin-bottom:.7rem}
+  .satz{font-size:clamp(1.25rem,5vw,1.7rem);line-height:1.38;text-shadow:0 1px 14px rgba(0,0,0,.5)}
+  .szene .titel,.szene .satz,.szene .mitmachen{opacity:0;transform:translateY(10px);transition:opacity 1.2s ease,transform 1.2s ease}
+  .szene.aktiv .titel,.szene.aktiv .satz,.szene.aktiv .mitmachen{opacity:1;transform:none}
+  .szene.aktiv .satz{transition-delay:.6s}
+  .szene.aktiv .mitmachen{transition-delay:2.4s}
+
+  /* Stimmen: fein und still */
+  .stimmen{margin-top:.4rem}
+  .stimme{margin-top:1rem;padding-left:1rem;border-left:1px solid var(--gold);opacity:0;transform:translateY(8px);transition:opacity 1.2s ease,transform 1.2s ease}
+  .stimme.an{opacity:1;transform:none}
+  .stimme q{display:block;font-style:italic;font-size:clamp(1.08rem,4.3vw,1.3rem);line-height:1.45;color:var(--sanft);quotes:"„" "“"}
+  .stimme span{display:block;margin-top:.25rem;font-family:var(--sans);font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+  .stimme.vers q{line-height:1.6}
+
+  .mitmachen{margin-top:1.4rem;display:flex;flex-direction:column;align-items:center;gap:.9rem}
+  .knopf{padding:.75rem 1.7rem;border:1px solid var(--gold);border-radius:99px;color:var(--kerze);background:rgba(15,26,43,.55);font-size:1rem}
+
+  /* Goldene Linienfiguren */
+  .figur{stroke:var(--gold);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .wanderer{width:190px;height:auto;margin-bottom:.6rem;opacity:.95}
+  .szene.aktiv .wanderer{animation:wandern var(--dauer,16s) linear forwards}
+  @keyframes wandern{from{transform:translateX(-60vw)}to{transform:translateX(60vw)}}
+  .besuch{width:78px;opacity:0;transition:opacity 2s ease}
+  .besuch.da{opacity:1}
+
+  /* Kerze */
+  .kerze{width:92px;height:150px;cursor:pointer}
+  .flamme{opacity:0;transform-origin:50% 100%;transition:opacity 1.6s ease}
+  .kerze.brennt .flamme{opacity:1;animation:flackern 3.2s ease-in-out infinite}
+  .kerze .schein{opacity:0;transition:opacity 2.4s ease}
+  .kerze.brennt .schein{opacity:1}
+  @keyframes flackern{0%,100%{transform:scale(1,1)}45%{transform:scale(.97,1.03)}70%{transform:scale(1.02,.98)}}
+
+  /* Klopfen */
+  .klopfen{font-style:italic;font-size:1.15rem;letter-spacing:.14em;color:var(--kerze);opacity:0;transition:opacity 1.4s ease}
+  .klopfen.da{opacity:1}
+
+  /* Säckli */
+  .saeckli{width:96px;height:110px;cursor:pointer}
+  .schaetze{display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem .9rem;max-width:22rem;font-style:italic;font-size:1.12rem;color:var(--kerze)}
+  .schaetze span{opacity:0;transition:opacity 1s ease}
+  .schaetze span.an{opacity:1}
+  .zaehler{font-family:var(--sans);font-size:.74rem;color:rgba(246,239,227,.6)}
+
+  .lied{text-align:center;font-style:italic;font-size:clamp(1.1rem,4.4vw,1.3rem);line-height:1.6;color:var(--sanft)}
+  .lied span{display:block;opacity:0;transition:opacity 1.6s ease}
+  .lied span.an{opacity:1}
+  .szene .gruss{opacity:0;transition:opacity 2s ease}
+  .szene .gruss.an{opacity:1}
+  #ton{position:fixed;top:calc(1.4rem + env(safe-area-inset-top));right:3.4rem;z-index:6;width:38px;height:38px;border-radius:50%;background:rgba(15,26,43,.45);display:none;align-items:center;justify-content:center;font-family:var(--sans);font-size:.95rem;color:var(--creme)}
+  .gruss{text-align:center;font-size:1.4rem;color:var(--kerze);line-height:1.4}
+  .gruss small{display:block;font-size:1.05rem;color:var(--sanft);margin-top:.4rem;font-style:italic}
+
+  /* Fortschritt und Steuerung */
+  #balken{position:fixed;top:calc(.7rem + env(safe-area-inset-top));left:.8rem;right:.8rem;display:flex;gap:4px;z-index:6}
+  #balken div{flex:1;height:2px;background:rgba(246,239,227,.25);border-radius:2px;overflow:hidden}
+  #balken i{display:block;height:100%;width:0;background:var(--kerze)}
+  #pause{position:fixed;top:calc(1.4rem + env(safe-area-inset-top));right:.9rem;z-index:6;width:38px;height:38px;border-radius:50%;background:rgba(15,26,43,.45);
+    display:flex;align-items:center;justify-content:center;font-family:var(--sans);font-size:.85rem;color:var(--creme)}
+  #wink{position:fixed;bottom:calc(.8rem + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-family:var(--sans);font-size:.72rem;color:rgba(246,239,227,.5);z-index:5;transition:opacity 1.5s}
+
+  .sprechtext{max-width:38rem;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+  .sprechtext h1{font-weight:400;font-size:2rem;color:var(--kerze);margin-bottom:1rem}
+  .sprechtext .anl{font-family:var(--sans);font-size:.95rem;line-height:1.6;color:var(--sanft);margin:1rem 0 2rem}
+  .sprechtext section{display:grid;grid-template-columns:2.2rem 1fr;column-gap:.6rem;padding:1.1rem 0;border-top:1px solid rgba(217,180,106,.3)}
+  .sprechtext section b{grid-row:span 9;font-family:var(--sans);font-weight:400;color:var(--gold)}
+  .sprechtext section p{font-size:1.3rem;line-height:1.5}
+  .sprechtext section p.st{font-style:italic;color:var(--sanft);font-size:1.15rem;margin-top:.5rem}
+  @media (prefers-reduced-motion: reduce){
+    .szene.aktiv .bild img.zeigen,.szene.aktiv .wanderer,.kerze.brennt .flamme{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Samichlaus als feine Goldlinie -->
+    <symbol id="chlaus" viewBox="0 0 80 140">
+      <path d="M30 34 L40 8 L50 34"/>
+      <path d="M40 14 v10 M35.5 18.5 h9"/>
+      <path d="M29 34 h22"/>
+      <path d="M32 38 a8 9 0 0 0 16 0"/>
+      <path d="M30 42 C29 58 34 66 40 68 C46 66 51 58 50 42"/>
+      <path d="M31 50 C22 70 18 104 14 132 H58 C56 104 52 70 49 50"/>
+      <path d="M40 68 V132"/>
+      <path d="M66 22 V134"/>
+      <path d="M66 22 c0-8 -9-8 -9-2 c0 3 4 4 5 1"/>
+      <path d="M49 60 C56 66 60 66 66 64"/>
+    </symbol>
+    <!-- Esel als feine Goldlinie -->
+    <symbol id="esel" viewBox="0 0 120 90">
+      <path d="M30 40 C40 30 80 30 96 38 C104 44 102 58 94 60 C80 64 46 64 34 58"/>
+      <path d="M40 60 V86 M50 62 V86 M84 62 V86 M93 59 V86"/>
+      <path d="M96 42 C104 44 108 52 106 60"/>
+      <path d="M32 46 L18 26"/>
+      <path d="M14 30 C6 32 4 42 10 46 C14 48 20 46 22 40"/>
+      <path d="M16 26 C12 14 12 6 16 2 C19 8 19 16 18 24"/>
+      <path d="M21 24 C22 12 26 6 30 4 C30 12 27 20 23 26"/>
+      <path d="M52 34 C54 46 70 46 72 34"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="start">
+  <svg class="figur" viewBox="0 0 80 140"><use href="#chlaus"/></svg>
+  <div class="klein">6. Dezember</div>
+  <h1>Ein Samichlausgruss<br>für euch</h1>
+  <p>Ihr Lieben, heute ist Samichlaustag. Kommt mit, ich zeige euch, wie wir bei uns auf ihn warten.</p>
+  <button id="los">Gruss öffnen</button>
+  <div class="hinweis">Läuft von selbst. Antippen: weiter · links antippen: zurück</div>
+</div>
+
+<div id="buehne"></div>
+<div id="balken"></div>
+<button id="pause" aria-label="Pause">❚❚</button>
+<button id="ton" aria-label="Ton aus">♪</button>
+<div id="wink"></div>
+
+<script>
+const SZENEN = [
+  {bilder:['15'], titel:'Samichlaustag', satz:'Über Nacht ist ganz viel Schnee gefallen, und im Haus wird es still. Heute ist der Samichlaus unterwegs.'},
+  {bilder:['16'], satz:'Peter fräst draussen den Weg frei, breit genug für den Samichlaus und seinen Esel.', stimmen:[{wer:'Peter', text:'So, jetzt kommen die beiden gut durch.'}]},
+  {bilder:['10'], satz:'Das Holz liegt bereit. Bei uns soll er es warm haben.'},
+  {bilder:['18'], satz:'Billy und Minu stärken sich, bevor der Besuch kommt.', stimmen:[{wer:'Billy', text:'Ich nehme die erste Portion.'},{wer:'Minu', text:'Und ich bewache nachher das Säckli.'}]},
+  {bilder:['21'], satz:'Die Stube ist warm, der Sessel ist bereit für den hohen Besuch.'},
+  {bilder:['14'], satz:'Das Ofenfeuer knistert, und das Guetzliglas ist gefüllt. Fast ganz gefüllt …', stimmen:[{wer:'Yari', text:'Ich war das nicht. Ehrlich.'}]},
+  {bilder:['02'], satz:'Wir warten zu dritt auf dem Sofa, nah beieinander und ohne Eile.', stimmen:[{wer:'Billy', text:'Wann kommt er endlich?'},{wer:'Yari', text:'Psst. Ich höre schon Glöckli.'}]},
+  {bilder:['19'], satz:'Yari macht schnell noch ein Nickerchen.', stimmen:[{wer:'Yari', text:'… Guetzli …'}]},
+  {bilder:['09'], satz:'Billy hält am Fenster Ausschau.', stimmen:[{wer:'Billy', text:'Da hinten am Waldrand bewegt sich etwas.'}]},
+  {bilder:['17','12','08'], dauer:16, wandern:true, titel:'Unterwegs', satz:'Der Samichlaus kommt von weit her, mit seinem Esel über das Nebelmeer, über Berg und Tal.'},
+  {bilder:['20'], satz:'Zum Glück gibt es Wegweiser.', stimmen:[{wer:'Der Esel', text:'Steht da auch, wo es Rüebli gibt?'},{wer:'Samichlaus', text:'Hier lang, mein Lieber. Wir sind gleich da.'}]},
+  {bilder:['07'], satz:'Unterwegs gönnen sich die beiden eine kleine Pause mit Blick in die Berge.'},
+  {bilder:['13'], art:'kerze', satz:'Damit der Samichlaus uns findet, stellen wir ein Licht ins Fenster.', wink:'Tippe auf die Kerze', danach:{wer:'Billy', text:'Jetzt findet er uns bestimmt.'}},
+  {bilder:['03'], art:'klopf', satz:'Es ist dunkel geworden. Billy sitzt vor der Tür. Da plötzlich …', wink:'Tippe auf „Tür öffnen“', danach:{wer:'Samichlaus', text:'Grüezi mitenand. Hier wohnen ja liebe Leute.'}},
+  {bilder:['04'], art:'vers', satz:'Yari und Billy schauen ganz genau hin.', stimmen:[{wer:'Samichlaus', text:'Wer sagt mir ein Värsli?'}], wink:'Tippe auf „Värsli hören“',
+    danach:{wer:'Yari', vers:true, text:'Samichlaus, du lieber Mann,<br>schau, wie schön ich warten kann.<br>Nüssli, Schoggi, Mandarin<br>und ein Licht im Fenster drin.'}},
+  {bilder:['06'], art:'saeckli', titel:'Das Chlaussäckli', satz:'Und jetzt das Schönste: Das Chlaussäckli ist für euch.', wink:'Tippe auf das Säckli'},
+  {bilder:['22','01','05'], dauer:14, satz:'Der Samichlaus zieht weiter. Bis im Frühling hier wieder alles blüht, schicken wir euch ganz viel Wärme.'},
+  {bilder:['23'], art:'ende', dauer:24, titel:'Zum Schluss ein Lied', satz:'Über dem Tal leuchten die Sterne. Und leise klingt ein Lied:'}
+];
+
+const LIED = ['Lasst uns froh und munter sein','und uns recht von Herzen freun!','Lustig, lustig, traleralera,','bald ist Nikolausabend da,','bald ist Nikolausabend da!'];
+
+// Tonspur: Sobald Claudias Aufnahmen im Ordner "ton" liegen, hier auf true setzen.
+// Dateien: ton/01.m4a bis ton/18.m4a (eine pro Szene) und ton/lied.m4a
+const MIT_TON = true;
+// Wann in Claudias Aufnahme die Stimmen einsetzen (Sekunden ab Beginn des Stücks)
+const TONZEITEN = {2:[7.3],4:[5.8,9.6],6:[9.6],7:[7.5,10.8],8:[3.5],9:[3.3],11:[4.3,8.3],15:[6.5]};
+const LIED_START = 8.8, LIED_TAKT = 4.2;
+
+const SCHAETZE = ['Mandarinli','Nüssli','Schoggi','Marroni','Lebkuchen','ein Stern','ein Öpfeli'];
+
+const GRUNDDAUER = 11;
+const buehne = document.getElementById('buehne');
+const balken = document.getElementById('balken');
+const wink = document.getElementById('wink');
+let aktuell = -1, laeuft = false, pausiert = false, verstrichen = 0, letzte = 0, wartet = false, bildTimer = null, zeitgeber = [];
+
+const kerzeSVG = `<svg class="kerze" viewBox="0 0 92 150" role="button" aria-label="Kerze anzünden">
+  <defs><radialGradient id="gl"><stop offset="0" stop-color="#f4d79a" stop-opacity=".55"/><stop offset="1" stop-color="#f4d79a" stop-opacity="0"/></radialGradient>
+  <linearGradient id="wachs" x1="0" x2="1"><stop offset="0" stop-color="#efe4cf"/><stop offset=".5" stop-color="#fbf5ea"/><stop offset="1" stop-color="#d9ccb3"/></linearGradient></defs>
+  <circle class="schein" cx="46" cy="40" r="44" fill="url(#gl)"/>
+  <rect x="28" y="62" width="36" height="84" rx="4" fill="url(#wachs)"/>
+  <line x1="46" y1="62" x2="46" y2="52" stroke="#3b2f25" stroke-width="2"/>
+  <g class="flamme"><path d="M46 18 C54 32 56 42 46 52 C36 42 38 32 46 18 Z" fill="#f4c56a"/><path d="M46 30 C50 38 50 44 46 50 C42 44 42 38 46 30 Z" fill="#fff6dc"/></g>
+</svg>`;
+
+const saeckliSVG = `<svg class="saeckli figur" viewBox="0 0 96 110" role="button" aria-label="Säckli öffnen">
+  <path d="M26 34 C12 58 10 92 28 102 C42 108 54 108 68 102 C86 92 84 58 70 34"/>
+  <path d="M26 34 C34 40 62 40 70 34"/>
+  <path d="M30 32 C34 20 40 14 48 14 C56 14 62 20 66 32"/>
+  <path d="M48 64 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/>
+</svg>`;
+
+const wandererSVG = `<svg class="wanderer figur" viewBox="0 0 210 140"><use href="#chlaus" x="0" y="0" width="80" height="140"/><g transform="translate(210 0) scale(-1 1)"><use href="#esel" x="0" y="50" width="120" height="90"/></g></svg>`;
+
+const stimmeHTML = b => `<div class="stimme${b.vers?' vers':''}"><q>${b.text}</q><span>${b.wer}</span></div>`;
+
+function baue(){
+  SZENEN.forEach(s=>{
+    const el = document.createElement('section');
+    el.className = 'szene';
+    el.style.setProperty('--dauer', ((s.dauer||GRUNDDAUER)+4)+'s');
+    let mit = '';
+    if(s.art==='kerze') mit = `<div class="mitmachen">${kerzeSVG}</div>`;
+    if(s.art==='klopf') mit = `<div class="mitmachen"><div class="klopfen">klopf · klopf · klopf</div><svg class="besuch figur" viewBox="0 0 80 140"><use href="#chlaus"/></svg><button class="knopf tuer">Tür öffnen</button></div>`;
+    if(s.art==='vers') mit = `<div class="mitmachen"><button class="knopf vershoeren">Värsli hören</button></div>`;
+    if(s.art==='saeckli') mit = `<div class="mitmachen"><div class="schaetze"></div>${saeckliSVG}<div class="zaehler">Noch ${SCHAETZE.length} Sachen im Säckli</div></div>`;
+    if(s.art==='ende') mit = `<div class="mitmachen"><div class="lied">${LIED.map(z=>`<span>${z}</span>`).join('')}</div><div class="gruss">Einen schönen Samichlaustag<small>Von Herzen<br>Claudia, Peter, Yari, Billy und Minu</small></div><button class="knopf neu">Nochmals ansehen</button></div>`;
+    el.innerHTML = `<div class="hg" style="background-image:url(bilder/${s.bilder[0]}.jpg)"></div>
+      <div class="bild">${s.bilder.map((b,k)=>`<img src="bilder/${b}.jpg" alt="" ${k===0?'class="zeigen"':''}>`).join('')}</div>
+      <div class="schleier"></div>
+      <div class="text">${s.wandern?wandererSVG:''}${s.titel?`<div class="titel">${s.titel}</div>`:''}<p class="satz">${s.satz}</p><div class="stimmen"></div>${mit}</div>`;
+    buehne.appendChild(el);
+    const b = document.createElement('div'); b.innerHTML='<i></i>'; balken.appendChild(b);
+  });
+  verdrahte();
+}
+
+function spaeter(fn,ms){ zeitgeber.push(setTimeout(fn,ms)); }
+function setzeStimme(el,b){
+  const box = el.querySelector('.stimmen');
+  box.insertAdjacentHTML('beforeend', stimmeHTML(b));
+  const neu = box.lastElementChild;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>neu.classList.add('an')));
+}
+function setzeWink(t){ wink.style.opacity=0; setTimeout(()=>{wink.textContent=t||''; wink.style.opacity=1;},300); }
+function weiterNach(sek){ const ziel=aktuell; spaeter(()=>{ if(aktuell===ziel && !pausiert) zeige(aktuell+1); }, sek*1000); }
+
+function verdrahte(){
+  const sz = buehne.children;
+  SZENEN.forEach((s,i)=>{
+    const el = sz[i];
+    if(s.art==='kerze'){
+      const k = el.querySelector('.kerze');
+      k.addEventListener('click',e=>{e.stopPropagation(); if(k.classList.contains('brennt')) return; k.classList.add('brennt'); setzeWink(''); spaeter(()=>setzeStimme(el,s.danach),1400); weiterNach(7);});
+    }
+    if(s.art==='klopf'){
+      const kn = el.querySelector('.tuer');
+      kn.addEventListener('click',e=>{e.stopPropagation(); kn.style.display='none'; el.querySelector('.klopfen').style.display='none';
+        el.querySelector('.besuch').classList.add('da'); setzeWink(''); spaeter(()=>setzeStimme(el,s.danach),1200); weiterNach(8);});
+    }
+    if(s.art==='vers'){
+      const kn = el.querySelector('.vershoeren');
+      kn.addEventListener('click',e=>{e.stopPropagation(); kn.style.display='none'; setzeWink(''); setzeStimme(el,s.danach); weiterNach(10);});
+    }
+    if(s.art==='saeckli'){
+      const sack = el.querySelector('.saeckli'), box = el.querySelector('.schaetze'), z = el.querySelector('.zaehler');
+      sack.addEventListener('click',e=>{
+        e.stopPropagation();
+        const n = box.children.length;
+        if(n>=SCHAETZE.length) return;
+        box.insertAdjacentHTML('beforeend',`<span>${SCHAETZE[n]}</span>`);
+        const neu = box.lastElementChild; requestAnimationFrame(()=>requestAnimationFrame(()=>neu.classList.add('an')));
+        const rest = SCHAETZE.length-n-1;
+        z.textContent = rest ? `Noch ${rest} ${rest===1?'Sache':'Sachen'} im Säckli` : 'Alles ausgepackt';
+        if(!rest){ sack.style.display='none'; setzeWink(''); setzeStimme(el,{wer:'Samichlaus', text:'Ein ganzes Säckli voll, für euch alle.'}); weiterNach(7); }
+      });
+    }
+    if(s.art==='ende') el.querySelector('.neu').addEventListener('click',e=>{e.stopPropagation(); zeige(0);});
+  });
+}
+
+function zeige(i){
+  if(i<0) i=0;
+  if(i>=SZENEN.length) return;
+  zeitgeber.forEach(clearTimeout); zeitgeber=[];
+  const sz = buehne.children;
+  if(aktuell>=0) sz[aktuell].classList.remove('aktiv');
+  aktuell = i; verstrichen = 0;
+  const s = SZENEN[i], el = sz[i];
+  el.querySelectorAll('.bild img').forEach((im,k)=>im.classList.toggle('zeigen',k===0));
+  el.querySelector('.hg').style.backgroundImage = `url(bilder/${s.bilder[0]}.jpg)`;
+  el.querySelector('.stimmen').innerHTML='';
+  const k = el.querySelector('.kerze'); if(k) k.classList.remove('brennt');
+  if(s.art==='klopf'){ const kl=el.querySelector('.klopfen'); kl.style.display='block'; kl.classList.remove('da'); el.querySelector('.besuch').classList.remove('da'); el.querySelector('.tuer').style.display='inline-block';
+    spaeter(()=>kl.classList.add('da'),2800); }
+  if(s.art==='vers') el.querySelector('.vershoeren').style.display='inline-block';
+  if(s.art==='saeckli'){ el.querySelector('.schaetze').innerHTML=''; el.querySelector('.saeckli').style.display='block'; el.querySelector('.zaehler').textContent=`Noch ${SCHAETZE.length} Sachen im Säckli`; }
+  void el.offsetWidth;
+  el.classList.add('aktiv');
+  wartet = !!s.art && s.art!=='ende';
+  setzeWink(s.wink||'');
+  spieleTon(i);
+  if(s.art==='ende'){
+    const zeilen=el.querySelectorAll('.lied span'), g=el.querySelector('.gruss');
+    zeilen.forEach(z=>z.classList.remove('an')); g.classList.remove('an');
+    const st = tonAn ? LIED_START*1000 : 3200, tk = tonAn ? LIED_TAKT*1000 : 2600;
+    zeilen.forEach((z,n)=>spaeter(()=>z.classList.add('an'), st + n*tk));
+    spaeter(()=>g.classList.add('an'), st + zeilen.length*tk + 1500);
+  }
+  const tz = tonAn && TONZEITEN[i+1];
+  (s.stimmen||[]).forEach((b,n)=>spaeter(()=>setzeStimme(el,b), tz ? tz[n]*1000 : 2600 + n*2600));
+  clearInterval(bildTimer);
+  if(s.bilder.length>1){
+    let n=0; const imgs = el.querySelectorAll('.bild img');
+    bildTimer = setInterval(()=>{
+      if(aktuell!==i || pausiert) return;
+      if(n>=imgs.length-1){clearInterval(bildTimer);return;}
+      imgs[n].classList.remove('zeigen'); n++; imgs[n].classList.add('zeigen');
+      el.querySelector('.hg').style.backgroundImage = `url(bilder/${s.bilder[n]}.jpg)`;
+    }, ((s.dauer||GRUNDDAUER)/imgs.length)*1000);
+  }
+  [...balken.children].forEach((b,k)=>{ b.firstChild.style.width = k<i?'100%':'0'; });
+}
+
+// Tonspur
+const ton = new Audio(); ton.preload='auto';
+let tonAn = MIT_TON;
+const tonKnopf = document.getElementById('ton');
+if(MIT_TON) tonKnopf.style.display='flex';
+function spieleTon(i){
+  ton.pause();
+  if(!tonAn) return;
+  const s=SZENEN[i];
+  ton.src = s.art==='ende' ? 'ton/lied.m4a' : `ton/${String(i+1).padStart(2,'0')}.m4a`;
+  ton.onloadedmetadata = ()=>{ if(aktuell===i && isFinite(ton.duration)) s.tonDauer = ton.duration + 2; };
+  ton.play().catch(()=>{});
+}
+tonKnopf.addEventListener('click',e=>{ e.stopPropagation(); tonAn=!tonAn; tonKnopf.textContent=tonAn?'♪':'–'; tonKnopf.setAttribute('aria-label',tonAn?'Ton aus':'Ton an'); if(tonAn) spieleTon(aktuell); else ton.pause(); });
+
+function takt(t){
+  if(!letzte) letzte=t;
+  const dt=(t-letzte)/1000; letzte=t;
+  if(laeuft && !pausiert && aktuell>=0){
+    const s=SZENEN[aktuell], dauer=Math.max(s.dauer||GRUNDDAUER, tonAn&&s.tonDauer?s.tonDauer:0);
+    if(!wartet){
+      verstrichen+=dt;
+      balken.children[aktuell].firstChild.style.width = Math.min(100,verstrichen/dauer*100)+'%';
+      if(verstrichen>=dauer && aktuell<SZENEN.length-1) zeige(aktuell+1);
+    } else balken.children[aktuell].firstChild.style.width = '100%';
+  }
+  requestAnimationFrame(takt);
+}
+
+document.getElementById('los').addEventListener('click',()=>{ document.getElementById('start').classList.add('weg'); laeuft=true; zeige(0); });
+buehne.addEventListener('click',e=>{ if(!laeuft) return; const x=e.clientX/window.innerWidth; zeige(x<.3?aktuell-1:aktuell+1); });
+const pk=document.getElementById('pause');
+pk.addEventListener('click',e=>{ e.stopPropagation(); pausiert=!pausiert; pk.textContent=pausiert?'▶':'❚❚'; pk.setAttribute('aria-label',pausiert?'Weiter':'Pause'); if(tonAn){ pausiert?ton.pause():ton.play().catch(()=>{}); }
+  document.querySelectorAll('.szene.aktiv .bild img, .szene.aktiv .wanderer').forEach(x=>x.style.animationPlayState=pausiert?'paused':'running'); });
+document.addEventListener('keydown',e=>{ if(!laeuft) return; if(e.key==='ArrowRight') zeige(aktuell+1); if(e.key==='ArrowLeft') zeige(aktuell-1); if(e.key===' ') pk.click(); });
+
+// Sprechtext zum Aufnehmen: Seite mit ?sprechtext am Ende der Adresse öffnen
+if(location.search.includes('sprechtext')){
+  document.getElementById('start').remove();
+  ['buehne','balken','pause','ton','wink'].forEach(id=>document.getElementById(id).remove());
+  document.body.style.overflow='auto';
+  const t=document.createElement('main'); t.className='sprechtext';
+  t.innerHTML = `<h1>Sprechtext zum Aufnehmen</h1>
+    <p class="anl">Eine einzige Sprachaufnahme genügt. Lies die Abschnitte der Reihe nach und mach nach jedem Abschnitt eine Pause von etwa drei Sekunden (ruhig ein- und ausatmen). Die Zahlen liest du nicht mit. Die kursiven Sätze sind die Stimmen von Peter, Yari, Billy, Minu, dem Esel und dem Samichlaus. Du darfst sie gern ein wenig verstellen.</p>`
+    + SZENEN.map((s,i)=>`<section><b>${i+1}</b><p>${s.satz}</p>${(s.stimmen||[]).map(x=>`<p class="st">${x.wer}: „${x.text}“</p>`).join('')}${s.art==='ende'?`<p class="st">Lied (zum Schluss, gern gesungen):<br>${LIED.join('<br>')}</p>`:''}</section>`).join('')
+    + `<p class="anl">Fertig. Schick mir die Aufnahme per AirDrop, ich schneide sie und lege sie unter die Bilder.</p>`;
+  document.body.appendChild(t);
+} else {
+  baue();
+  requestAnimationFrame(takt);
+}
+if(!location.search.includes('sprechtext')) SZENEN.forEach(s=>s.bilder.forEach(b=>{const im=new Image(); im.src=`bilder/${b}.jpg`;}));
+</script>
+</body>
+</html>
